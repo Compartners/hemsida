@@ -12,6 +12,7 @@ import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
 import ContactSection from "@/components/contact/ContactSection";
 import Seo from "@/components/SEO";
+import ServicesFAQ from "../components/ServicesFAQ";
 
 const serviceNav = [
   {
@@ -406,7 +407,7 @@ export default function Tjanster() {
           </div>
           </div>
         </section>
-
+                <ServicesFAQ />
         {/* =====================================================
             FINAL CTA
         ===================================================== */}

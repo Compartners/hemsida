@@ -15,6 +15,8 @@ import { C } from "vitest/dist/chunks/reporters.d.BFLkQcL6.js";
 import Seo from "@/components/SEO";
 import VideoBrightnessTest from "@/components/home/VideoBrightnessTest";
 
+import FAQ from "../components/home/FAQ";
+
 const Index = () => {
   return (
     <>
@@ -37,7 +39,7 @@ const Index = () => {
 
 
         <PersonalSupport />
-
+<FAQ />
         <ContactSection />
 
       </main>
