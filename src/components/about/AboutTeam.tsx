@@ -1,69 +1,86 @@
-import { Mail, Phone } from "lucide-react";
+import { useRef } from "react";
+import { ArrowRight } from "lucide-react";
+import { gsap, useGSAP, motion, NO_REDUCED_MOTION } from "@/lib/gsap";
 
 import hovdingen from "../../assets/om-oss-bild.jpg";
 
+const contacts = [
+  { label: "Ring oss", value: "010-210 27 00", href: "tel:0102102700" },
+  { label: "Mejla oss", value: "info@compartners.se", href: "mailto:info@compartners.se" },
+];
 
 export default function AboutTeam() {
+  const root = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add(NO_REDUCED_MOTION, () => {
+        gsap.fromTo(
+          "[data-photo]",
+          { clipPath: "inset(14% 14% 14% 14%)" },
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            ease: "none",
+            scrollTrigger: { trigger: root.current, start: "top 85%", end: "top 10%", scrub: 0.4 },
+          },
+        );
+
+        gsap
+          .timeline({
+            defaults: { ease: motion.ease },
+            scrollTrigger: { trigger: root.current, start: "top 55%", once: true },
+          })
+          .from("[data-fade]", { autoAlpha: 0, y: 24, duration: 0.6, stagger: 0.1 })
+          .from("[data-line]", { scaleX: 0, transformOrigin: "left center", duration: 0.6, stagger: 0.1 }, 0.3);
+      });
+
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+
   return (
-    <section className="bg-white">
-                        <div className="inset-0 m-5 min-h-max bg-gray-100/50 p-8 rounded-lg -z-10 md:py-24 lg:py-32" >
-
-      <div className="mx-auto grid w-full max-w-[1240px] gap-14 px-5 md:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-24">
-        {/* Image */}
-        <div className="relative min-h-[480px] overflow-hidden rounded-[28px] bg-[#E8EDF0] md:min-h-[620px]">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(11,114,254,0.10),transparent_35%)]" />
-
-          <div className="absolute inset-0 grid place-items-center">
-  <img
-    src={hovdingen}
-    alt="Hovdingen"
-    className="h-full w-full object-contain"
-  />
-</div>
-
-          <div className="absolute bottom-5 left-5 right-5 rounded-[20px] border border-white/60 bg-white/85 p-5 shadow-lg backdrop-blur-xl md:bottom-7 md:left-7 md:right-auto md:max-w-[310px]">
-
-
-            <p className="mt-2 text-sm font-semibold leading-6 text-[#171C25]">
-              Personliga relationer börjar med riktiga människor.
-            </p>
+    <section ref={root} className="flex min-h-[100svh] bg-white p-5 text-[#171C25]">
+      <div className="grid flex-1 overflow-hidden rounded-lg bg-gray-100 lg:grid-cols-2">
+        <figure data-photo className="m-0 flex min-h-[420px] flex-col bg-[#E8EDF0]">
+          <div className="relative flex-1">
+            <img src={hovdingen} alt="Hovdingen" className="absolute inset-0 h-full w-full object-contain" />
           </div>
-        </div>
+          <figcaption className="px-6 py-5 text-sm font-medium">
+            Personliga relationer börjar med riktiga människor.
+          </figcaption>
+        </figure>
 
-        {/* Copy */}
-        <div>
-
-          <h2 className="text-[42px] font-semibold leading-[0.98] tracking-[-0.055em] text-[#171C25] sm:text-[50px] md:text-[60px] lg:text-[68px]">
-            Teknik är en del av jobbet.
-            <br />
-            Relationer är resten.
+        <div className="flex flex-col justify-center px-6 py-14 md:px-12 lg:px-16">
+          <h2 data-fade className="m-0 text-balance text-[clamp(38px,4.4vw,66px)] font-semibold leading-[1.02] tracking-[-0.055em]">
+            Teknik är en del av jobbet. <span className="text-[#6B7788]">Relationer är resten.</span>
           </h2>
 
-          <p className="mt-6 max-w-[570px] text-[16px] leading-8 text-[#667181]">
-            Vi vill att det ska vara tydligt vem du pratar med och enkelt
-            att få hjälp. Därför bygger vi relationer som fortsätter långt
-            efter att en lösning har installerats.
+          <p data-fade className="mb-0 mt-6 max-w-[520px] text-[16px] leading-8 text-[#556070]">
+            Vi vill att det ska vara tydligt vem du pratar med och enkelt att få
+            hjälp. Därför bygger vi relationer som fortsätter långt efter att en
+            lösning har installerats.
           </p>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a
-              href="tel:0102102700"
-              className="inline-flex items-center gap-2 rounded-full border border-[#E3E9EF] bg-[#F8FAFB] px-4 py-2.5 text-sm font-medium text-[#171C25]"
-            >
-              <Phone size={15} className="text-[#0B72FE]" />
-              010-210 27 00
-            </a>
-
-            <a
-              href="mailto:info@compartners.se"
-              className="inline-flex items-center gap-2 rounded-full border border-[#E3E9EF] bg-[#F8FAFB] px-4 py-2.5 text-sm font-medium text-[#171C25]"
-            >
-              <Mail size={15} className="text-[#0B72FE]" />
-              info@compartners.se
-            </a>
+          <div className="mt-12">
+            {contacts.map((contact) => (
+              <div key={contact.href} className="relative">
+                <span aria-hidden="true" data-line className="absolute inset-x-0 top-0 h-px bg-[#171C25]/15" />
+                <a data-fade href={contact.href} className="group flex items-center justify-between gap-4 py-5">
+                  <span>
+                    <span className="block text-sm text-[#556070]">{contact.label}</span>
+                    <span className="block break-all text-[clamp(20px,2.4vw,32px)] font-semibold tracking-[-0.035em] group-hover:text-[#0B72FE]">
+                      {contact.value}
+                    </span>
+                  </span>
+                  <ArrowRight size={22} strokeWidth={1.6} className="shrink-0 transition-transform group-hover:translate-x-1" />
+                </a>
+              </div>
+            ))}
           </div>
         </div>
-      </div>
       </div>
     </section>
   );

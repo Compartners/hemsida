@@ -1,12 +1,6 @@
-import { useEffect, useRef, type ReactNode } from "react";
-import {
-  ArrowRight,
-  Car,
-  Check,
-  FileText,
-  Headphones,
-  Phone,
-} from "lucide-react";
+import { Fragment, useRef, type ReactNode } from "react";
+import { ArrowRight } from "lucide-react";
+import { gsap, useGSAP, motion, NO_REDUCED_MOTION } from "@/lib/gsap";
 
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
@@ -14,28 +8,252 @@ import ContactSection from "@/components/contact/ContactSection";
 import Seo from "@/components/SEO";
 import ServicesFAQ from "../components/ServicesFAQ";
 
-const serviceNav = [
+type Service = {
+  id: ServiceKind;
+  label: string;
+  title: string;
+  text: string;
+  points: string[];
+  dark?: boolean;
+};
+
+const services: Service[] = [
   {
-    number: "01",
+    id: "telefoni",
     label: "Växel & telefoni",
-    href: "#telefoni",
+    title: "Växel och telefoni, oavsett operatör.",
+    text: "Vi använder flera olika växelplattformar och väljer den som passar er, inte den vi råkar sälja. Operatören väljer vi tillsammans utifrån hur ni arbetar.",
+    points: [
+      "Mobila växlar",
+      "Flera växelplattformar, vi väljer den som passar",
+      "Företagsabonnemang oavsett operatör",
+      "En kontakt genom hela processen",
+    ],
   },
   {
-    number: "02",
+    // GISSNING: kontrollera texten och punkterna mot vad ni levererar
+    id: "telefonpark",
+    label: "Telefonpark & policy",
+    title: "Ordning på företagets telefoner.",
+    text: "Överblick över telefoner och abonnemang, och tydliga regler för hur de används, byts ut och återlämnas.",
+    points: [
+      "Överblick över telefoner och abonnemang",
+      "Telefonpolicy anpassad efter er",
+      "Plan för byten och nyanställningar",
+      "Rutiner för återlämning",
+    ],
+    dark: true,
+  },
+  {
+    // GISSNING: kontrollera texten och punkterna mot vad ni levererar
+    id: "transkribering",
     label: "Transkribering",
-    href: "#transkribering",
+    title: "Samtal som blir text.",
+    text: "Slipp anteckna under samtalen. Vi skriver ut det som sagts, så att ni kan söka, dela och följa upp.",
+    points: [
+      "Samtal skrivs ut automatiskt",
+      "Sökbart i efterhand",
+      "Sammanfattning av det som sagts",
+      "Tydligare nästa steg efter samtalet",
+    ],
   },
   {
-    number: "03",
+    id: "korjournal",
     label: "Körjournaler",
-    href: "#korjournal",
+    title: "Körjournal utan pappersarbete.",
+    text: "En elektronisk körjournal sköter rapporteringen åt er. Inga försvunna dokument, inget krångel.",
+    points: [
+      "Elektronisk körjournal",
+      "Rapportering som sköter sig själv",
+      "Slut på pappersblad och försvunna dokument",
+      "Personlig kontakt vid frågor",
+    ],
+    dark: true,
   },
   {
-    number: "04",
+    // GISSNING: kontrollera texten och punkterna mot vad ni levererar
+    id: "hemsidor",
+    label: "Hemsidor",
+    title: "Hemsidor som är lätta att använda.",
+    text: "Vi bygger hemsidor som är tydliga, snabba och fungerar lika bra i mobilen som på datorn.",
+    points: [
+      "Design utifrån er verksamhet",
+      "Anpassad för mobil och dator",
+      "Tydliga vägar till kontakt",
+      "Hjälp med ändringar efter lansering",
+    ],
+  },
+  {
+    id: "support",
     label: "Support",
-    href: "#support",
+    title: "Bara ett samtal bort.",
+    text: "När något ska ändras eller inte fungerar ska ni inte börja om. Er kontaktperson känner redan lösningen och verksamheten.",
+    points: [
+      "Personlig kontakt",
+      "Hjälp vid förändringar och frågor",
+      "Löpande förvaltning",
+      "Support som känner er lösning",
+    ],
+    dark: true,
   },
 ];
+
+const drawLine = { scaleX: 0, transformOrigin: "left center", duration: 0.6 };
+
+function Hero() {
+  const root = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add(NO_REDUCED_MOTION, () => {
+        gsap
+          .timeline({ defaults: { ease: motion.ease } })
+          .from("[data-hero]", { opacity: 0, y: 40, duration: 0.7, stagger: 0.12 })
+          .from("[data-line]", { ...drawLine, stagger: 0.06 }, 0.3)
+          .from("[data-link]", { opacity: 0, y: 12, duration: 0.4, stagger: 0.06 }, 0.4);
+
+        // Rubriken glider isär när man börjar scrolla
+        const scroll = { trigger: root.current, start: "top top", end: "bottom top", scrub: true };
+        gsap.to("[data-drift='left']", { xPercent: -8, ease: "none", scrollTrigger: scroll });
+        gsap.to("[data-drift='right']", { xPercent: 8, ease: "none", scrollTrigger: scroll });
+      });
+
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+
+  return (
+    <section ref={root} className="flex min-h-[100svh] flex-col justify-end overflow-hidden bg-[#111724] pb-10 pt-32 text-white">
+      <div className="mx-auto flex w-full max-w-[1320px] flex-1 flex-col justify-center px-5 md:px-8">
+        <h1 className="m-0 text-[clamp(46px,9.5vw,148px)] font-semibold leading-[0.94] tracking-[-0.065em]">
+          <span data-drift="left" className="block">
+            <span data-hero className="block">Flera tjänster.</span>
+          </span>
+          <span data-drift="right" className="block text-right">
+            <span data-hero className="inline-block bg-gradient-to-r from-[#0B72FE] via-[#12B4F0] to-[#2CCEC2] bg-clip-text pr-[0.06em] text-transparent">
+              En kontakt.
+            </span>
+          </span>
+        </h1>
+
+        <div data-hero className="mt-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <p className="m-0 max-w-[440px] text-[17px] leading-8 text-white/60">
+            Oberoende av operatör, med en fast kontaktperson som känner er verksamhet.
+          </p>
+          <a href="#kontakt" className="group inline-flex min-h-[52px] w-fit items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-black">
+            Prata med en företagsrådgivare
+            <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+          </a>
+        </div>
+      </div>
+
+      {/* Tjänsterna är både översikt och navigering */}
+      <nav aria-label="Tjänster" className="mx-auto mt-12 w-full max-w-[1320px] px-5 md:px-8">
+        <ul className="m-0 grid list-none grid-cols-2 gap-x-6 p-0 lg:grid-cols-6">
+          {services.map((service, index) => (
+            <li key={service.id} className="relative">
+              <span aria-hidden="true" data-line className="absolute inset-x-0 top-0 h-px bg-white/20" />
+              <a data-link href={`#${service.id}`} className="block py-4 text-[15px] font-medium hover:text-[#2CCEC2]">
+                <span className="mb-1 block text-xs tabular-nums text-white/40">0{index + 1}</span>
+                {service.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </section>
+  );
+}
+
+function ServiceSection({ service, index }: { service: Service; index: number }) {
+  const anchor = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const { id, title, text, points, dark = false } = service;
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add(NO_REDUCED_MOTION, () => {
+        const q = gsap.utils.selector(panel);
+        const shapes = q<SVGElement>("[data-art] :is(path, rect, circle)");
+        shapes.forEach((shape) => shape.setAttribute("pathLength", "1"));
+
+        // Allt följer scrollen. Triggern är ankaret, eftersom panelen själv är sticky.
+        gsap
+          .timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: { trigger: anchor.current, start: "top 80%", end: "top 5%", scrub: 0.4 },
+          })
+          .from(q("[data-head]"), { opacity: 0, y: 60, duration: 0.4, stagger: 0.1 }, 0)
+          .fromTo(
+            shapes,
+            { strokeDasharray: "1 1", strokeDashoffset: 1, fillOpacity: 0 },
+            { strokeDashoffset: 0, duration: 0.6, stagger: { amount: 0.35 } },
+            0.1,
+          )
+          .to(shapes, { fillOpacity: 1, duration: 0.2 }, 0.8)
+          .from(q("[data-line]"), { ...drawLine, duration: 0.3, stagger: 0.07 }, 0.45)
+          .from(q("[data-point]"), { opacity: 0, y: 16, duration: 0.2, stagger: 0.07 }, 0.55);
+      });
+
+      return () => mm.revert();
+    },
+    { scope: panel },
+  );
+
+  const line = dark ? "bg-white/15" : "bg-[#171C25]/15";
+  const muted = dark ? "text-white/60" : "text-[#556070]";
+
+  return (
+    <Fragment>
+      {/* Länkarna pekar hit. En sticky panel går inte att scrolla tillbaka till. */}
+      <div ref={anchor} id={id} aria-hidden="true" />
+
+      {/* Panelerna staplas bara när skärmen är hög nog för innehållet */}
+      <section
+        ref={panel}
+        aria-labelledby={`${id}-title`}
+        className="flex min-h-[100svh] bg-white p-3 md:p-5 [@media(min-width:1024px)_and_(min-height:760px)]:sticky [@media(min-width:1024px)_and_(min-height:760px)]:top-0 [@media(min-width:1024px)_and_(min-height:760px)]:h-[100svh]"
+      >
+        <div className={`flex flex-1 flex-col overflow-hidden rounded-lg px-5 py-12 md:px-10 lg:py-14 ${dark ? "bg-[#111724] text-white" : "bg-gray-100 text-[#171C25]"}`}>
+          <div className="mx-auto flex w-full max-w-[1320px] flex-1 flex-col">
+            <div className={`flex justify-between text-sm tabular-nums ${muted}`}>
+              <span>{service.label}</span>
+              <span>0{index + 1} / 0{services.length}</span>
+            </div>
+
+            <div className="grid flex-1 items-center gap-8 py-8 lg:grid-cols-[1.1fr_0.9fr]">
+              <div>
+                <h2 id={`${id}-title`} data-head className="m-0 text-balance text-[clamp(40px,6vw,96px)] font-semibold leading-[0.96] tracking-[-0.062em]">
+                  {title}
+                </h2>
+                <p data-head className={`mb-0 mt-7 max-w-[540px] text-[16px] leading-8 md:text-[18px] ${muted}`}>
+                  {text}
+                </p>
+              </div>
+              <div data-art className="min-w-0">
+                <ServiceIllustration kind={id} dark={dark} />
+              </div>
+            </div>
+
+            <ul className="m-0 grid list-none gap-x-6 p-0 sm:grid-cols-2 lg:grid-cols-4">
+              {points.map((point) => (
+                <li key={point} className="relative py-4">
+                  <span aria-hidden="true" data-line className={`absolute inset-x-0 top-0 h-px ${line}`} />
+                  <span data-point className="block text-[16px] font-medium leading-6">{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+    </Fragment>
+  );
+}
 
 export default function Tjanster() {
   return (
@@ -44,373 +262,20 @@ export default function Tjanster() {
       <Navbar />
 
       <Seo
-        title="Växel, transkribering, körjournaler & support | Compartners"
-        description="Operatörsoberoende företagstelefoni, transkribering av samtal, elektroniska körjournaler och personlig support från Compartners."
+        title="Telefoni, transkribering, körjournaler & hemsidor | Compartners"
+        description="Företagstelefoni oavsett operatör, telefonpark och telefonpolicy, transkribering, körjournaler, hemsidor och personlig support från Compartners."
         canonical="https://compartners.se/tjanster"
       />
 
       <main>
-        {/* =====================================================
-            HERO
-        ===================================================== */}
-        {/* =====================================================
-    HERO
-===================================================== */}
-<section className="relative overflow-hidden bg-[#111724] pb-24 pt-40 text-white md:pb-28 md:pt-48 lg:pb-36">
-  {/* Soft background */}
-  <div className="pointer-events-none absolute right-[-180px] top-[-140px] h-[620px] w-[620px] rounded-full bg-[#0B72FE]/12 blur-[170px]" />
-  <div className="pointer-events-none absolute bottom-[-300px] left-[20%] h-[560px] w-[760px] rounded-full bg-[#2CCEC2]/8 blur-[180px]" />
-  <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_78%_38%,rgba(255,255,255,0.035),transparent_27%)]" />
-
-  <div className="relative mx-auto grid w-full max-w-[1240px] gap-10 px-5 md:px-8 lg:grid-cols-[1.12fr_0.88fr] lg:items-center lg:gap-8">
-    {/* Copy */}
-    <div className="max-w-[870px]">
-      <div className="mb-6 flex items-center gap-3 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-white/40">
-        
-      </div>
-
-      <h1 className="m-0 text-[40px] font-semibold leading-[1.02] tracking-[-0.055em] sm:text-[60px] md:text-[72px] lg:text-[64px] xl:text-[72px]">
-        <span className="block">Växel,</span>
-        <span className="block">transkribering</span>
-        <span className="block">och körjournaler.</span>
-      </h1>
-
-      <p className="mt-7 max-w-[690px] text-[17px] leading-8 text-white/58 md:text-[19px]">
-        Oberoende av operatör, med en fast kontaktperson som känner
-        er verksamhet.
-      </p>
-
-      <div className="mt-8">
-        <a
-          href="#kontakt"
-          className="
-            group inline-flex min-h-[52px] items-center justify-center gap-2
-            rounded-full
-            bg-white
-            px-6
-            text-sm font-semibold text-black
-            shadow-[0_18px_46px_rgba(11,114,254,0.24)]
-            transition-all duration-300
-            hover:-translate-y-0.5
-          "
-        >
-          Prata med en företagsrådgivare
-
-          <ArrowRight
-            size={16}
-            className="transition-transform group-hover:translate-x-1"
-          />
-        </a>
-      </div>
-    </div>
-
-    {/* Gemensam kontaktpunkt för de fyra tjänsterna */}
-    <div className="cp-hero-visual">
-      <svg viewBox="0 0 460 400" fill="none" aria-hidden="true" focusable="false">
-        <circle className="cp-hero-orbit" cx="230" cy="202" r="151" />
-        <circle className="cp-hero-orbit cp-hero-orbit-inner" cx="230" cy="202" r="104" />
-
-        <g className="cp-hero-connections">
-          <path d="M126 100H155Q180 100 180 125V155Q180 180 200 189" />
-          <path d="M334 100H305Q280 100 280 125V155Q280 180 260 189" />
-          <path d="M126 298H155Q180 298 180 273V249Q180 224 200 215" />
-          <path d="M334 298H305Q280 298 280 273V249Q280 224 260 215" />
-        </g>
-        <g className="cp-hero-streams">
-          <path pathLength={1} d="M126 100H155Q180 100 180 125V155Q180 180 200 189" />
-          <path pathLength={1} d="M334 100H305Q280 100 280 125V155Q280 180 260 189" />
-          <path pathLength={1} d="M126 298H155Q180 298 180 273V249Q180 224 200 215" />
-          <path pathLength={1} d="M334 298H305Q280 298 280 273V249Q280 224 260 215" />
-        </g>
-
-        <g className="cp-hero-nodes">
-          <rect x="68" y="71" width="58" height="58" rx="18" />
-          <rect x="334" y="71" width="58" height="58" rx="18" />
-          <rect x="68" y="269" width="58" height="58" rx="18" />
-          <rect x="334" y="269" width="58" height="58" rx="18" />
-        </g>
-        <g className="cp-hero-icons">
-          <Phone x={85} y={88} width={24} height={24} strokeWidth={1.5} />
-          <FileText x={351} y={88} width={24} height={24} strokeWidth={1.5} />
-          <Car x={85} y={286} width={24} height={24} strokeWidth={1.5} />
-          <Headphones x={351} y={286} width={24} height={24} strokeWidth={1.5} />
-        </g>
-        <g className="cp-hero-labels" textAnchor="middle">
-          <text x="97" y="151">Telefoni</text>
-          <text x="363" y="151">Transkribering</text>
-          <text x="97" y="349">Körjournaler</text>
-          <text x="363" y="349">Support</text>
-        </g>
-
-        <circle className="cp-hero-pulse" cx="230" cy="202" r="48" />
-        <circle className="cp-hero-hub" cx="230" cy="202" r="39" />
-        <g className="cp-hero-person">
-          <circle cx="230" cy="193" r="8" />
-          <path d="M214 219V216C214 207 221 204 230 204C239 204 246 207 246 216V219" />
-        </g>
-        <circle className="cp-hero-status" cx="258" cy="175" r="4" />
-      </svg>
-      <div className="cp-hero-caption">
-        <span>Flera tjänster. En kontakt.</span>
-        <p>Vi håller ihop helheten.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-        {/* =====================================================
-            SERVICE NAV
-        ===================================================== */}
-        <section className="border-b border-[#E3E9EF] bg-white">
-          <div className="mx-auto grid w-full max-w-[1240px] px-5 md:grid-cols-2 md:px-8 lg:grid-cols-4">
-            {serviceNav.map((item) => (
-              <a
-                key={item.number}
-                href={item.href}
-                className="
-                  group flex min-h-[92px] items-center justify-between
-                  border-b border-[#E3E9EF] py-5
-                  transition-colors hover:text-[#0B72FE]
-                  md:px-5
-                  lg:border-b-0 lg:border-r
-                  lg:first:pl-0
-                  lg:last:border-r-0
-                "
-              >
-                <div>
-                  <span className="mb-1 block font-mono text-[9px] text-[#8A96A3]">
-                    {item.number}
-                  </span>
-
-                  <span className="text-sm font-semibold text-[#171C25] transition-colors group-hover:text-[#0B72FE]">
-                    {item.label}
-                  </span>
-                </div>
-
-                <ArrowRight
-                  size={15}
-                  strokeWidth={1.7}
-                  className="text-[#8A96A3] transition-transform group-hover:translate-x-1"
-                />
-              </a>
-            ))}
-          </div>
-        </section>
-
-        {/* =====================================================
-            TELEFONI
-        ===================================================== */}
-        <section
-          id="telefoni"
-          className="scroll-mt-20 bg-white"
-        >
-                <div className="inset-0 m-5 min-h-max bg-gray-100/50 p-8 rounded-lg -z-10 md:py-24 lg:py-32" >
-
-          <div className="mx-auto grid w-full max-w-[1240px] gap-14 px-5 md:px-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-24">
-            {/* Copy */}
-            <div>
-              <div className="mb-5 flex items-center gap-3 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#7D8794]">
-                
-              </div>
-
-              <h2 className="text-[42px] font-semibold leading-[0.98] tracking-[-0.055em] text-[#171C25] sm:text-[50px] md:text-[60px] lg:text-[68px]">
-                Växel och telefoni, oavsett operatör.
-              </h2>
-
-              <p className="mt-6 max-w-[570px] text-[16px] leading-7 text-[#667181] md:text-[17px] md:leading-8">
-                Vi använder flera olika växelplattformar och väljer den som
-                passar er, inte den vi råkar sälja. Operatören väljer vi
-                tillsammans utifrån hur ni arbetar.
-              </p>
-
-              <div className="mt-8 grid gap-3">
-                {[
-                  "Mobila växlar",
-                  "Flera växelplattformar, vi väljer den som passar",
-                  "Företagsabonnemang oavsett operatör",
-                  "En kontakt genom hela processen",
-                ].map((item) => (
-                  <div
-                    key={item}
-                    className="flex items-center gap-3 text-sm text-[#4E5968]"
-                  >
-                    <Check
-                      size={16}
-                      strokeWidth={2}
-                      className="shrink-0 text-[#2CCEC2]"
-                    />
-                    {item}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <ServiceIllustration kind="telefoni" />
-          </div>
-          </div>
-        </section>
-
-        {/* =====================================================
-            TRANSKRIBERING
-        ===================================================== */}
-        <section
-          id="transkribering"
-          className="scroll-mt-20 bg-white text-white"
-        >
-          <div className="inset-0 m-5 min-h-max bg-[#111724] p-8 rounded-lg -z-10 md:py-24 lg:py-32" >
-          <div className="mx-auto grid w-full max-w-[1240px] gap-14 px-5 md:px-8 lg:grid-cols-2 lg:items-center lg:gap-24">
-            <ServiceIllustration kind="transkribering" dark />
-
-            {/* Copy */}
-            <div>
-              <div className="mb-5 flex items-center gap-3 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-white/40">
-               
-              </div>
-
-              <h2 className="text-[42px] font-semibold leading-[0.98] tracking-[-0.055em] sm:text-[50px] md:text-[60px] lg:text-[68px]">
-                Samtal som blir text.
-              </h2>
-
-              {/* GISSNING: kontrollera texten och punkterna mot vad ni levererar */}
-              <p className="mt-6 max-w-[570px] text-[16px] leading-7 text-white/55 md:text-[17px] md:leading-8">
-                Slipp anteckna under samtalen. Vi skriver ut det som sagts,
-                så att ni kan söka, dela och följa upp.
-              </p>
-
-              <div className="mt-8 grid gap-3">
-                {[
-                  "Samtal skrivs ut automatiskt",
-                  "Sökbart i efterhand",
-                  "Sammanfattning av det som sagts",
-                  "Tydligare nästa steg efter samtalet",
-                ].map((item) => (
-                  <div
-                    key={item}
-                    className="flex items-center gap-3 text-sm text-white/70"
-                  >
-                    <Check
-                      size={16}
-                      strokeWidth={2}
-                      className="shrink-0 text-[#2CCEC2]"
-                    />
-                    {item}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-          </div>
-        </section>
-
-        {/* =====================================================
-            KÖRJOURNALER
-        ===================================================== */}
-        <section
-          id="korjournal"
-          className="scroll-mt-20 bg-white"
-        >
-                    <div className="inset-0 m-5 min-h-max bg-gray-100/50 p-8 rounded-lg -z-10 md:py-24 lg:py-32" >
-
-          <div className="mx-auto grid w-full max-w-[1240px] gap-14 px-5 md:px-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-24">
-            {/* Copy */}
-            <div>
-              <div className="mb-5 flex items-center gap-3 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#7D8794]">
-               
-              </div>
-
-              <h2 className="text-[42px] font-semibold leading-[0.98] tracking-[-0.055em] text-[#171C25] sm:text-[50px] md:text-[60px] lg:text-[68px]">
-                Körjournal utan pappersarbete.
-              </h2>
-
-              <p className="mt-6 max-w-[570px] text-[16px] leading-7 text-[#667181] md:text-[17px] md:leading-8">
-                En elektronisk körjournal sköter rapporteringen åt er. Inga
-                försvunna dokument, inget krångel.
-              </p>
-
-              <div className="mt-8 grid gap-3">
-                {[
-                  "Elektronisk körjournal",
-                  "Rapportering som sköter sig själv",
-                  "Slut på pappersblad och försvunna dokument",
-                  "Personlig kontakt vid frågor",
-                ].map((item) => (
-                  <div
-                    key={item}
-                    className="flex items-center gap-3 text-sm text-[#4E5968]"
-                  >
-                    <Check
-                      size={16}
-                      strokeWidth={2}
-                      className="shrink-0 text-[#2CCEC2]"
-                    />
-                    {item}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <ServiceIllustration kind="korjournal" />
-          </div>
-          </div>
-        </section>
-
-        {/* =====================================================
-            SUPPORT
-        ===================================================== */}
-        <section
-          id="support"
-          className="scroll-mt-20 bg-white"
-        >
-                              <div className="inset-0 m-5 min-h-max bg-gray-100/50 p-8 rounded-lg -z-10 md:py-24 lg:py-32" >
-
-          <div className="mx-auto grid w-full max-w-[1240px] gap-14 px-5 md:px-8 lg:grid-cols-2 lg:items-center lg:gap-24">
-            <ServiceIllustration kind="support" dark />
-
-            {/* Copy */}
-            <div>
-              <div className="mb-5 flex items-center gap-3 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#7D8794]">
-               
-              </div>
-
-              <h2 className="text-[42px] font-semibold leading-[0.98] tracking-[-0.055em] text-[#171C25] sm:text-[50px] md:text-[60px] lg:text-[68px]">
-                Bara ett
-                <br />
-                samtal bort.
-              </h2>
-
-              <p className="mt-6 max-w-[570px] text-[16px] leading-7 text-[#667181] md:text-[17px] md:leading-8">
-                När något ska ändras eller inte fungerar ska ni inte börja
-                om. Er kontaktperson känner redan lösningen och verksamheten.
-              </p>
-
-              <div className="mt-8 grid gap-3">
-                {[
-                  "Personlig kontakt",
-                  "Hjälp vid förändringar och frågor",
-                  "Löpande förvaltning",
-                  "Support som känner er lösning",
-                ].map((item) => (
-                  <div
-                    key={item}
-                    className="flex items-center gap-3 text-sm text-[#4E5968]"
-                  >
-                    <Check
-                      size={16}
-                      strokeWidth={2}
-                      className="shrink-0 text-[#2CCEC2]"
-                    />
-                    {item}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-          </div>
-        </section>
-                <ServicesFAQ />
-        {/* =====================================================
-            FINAL CTA
-        ===================================================== */}
+        <Hero />
+        {/* Egen wrapper så att stapeln släpper innan FAQ */}
+        <div>
+          {services.map((service, index) => (
+            <ServiceSection key={service.id} service={service} index={index} />
+          ))}
+        </div>
+        <ServicesFAQ />
         <ContactSection />
       </main>
 
@@ -418,90 +283,30 @@ export default function Tjanster() {
     </>
   );
 }
-// Animationer och illustrationer, samlade i samma fil.
-const illustrationStyles = `
 
-/* Hero — samma formspråk som tjänsteillustrationerna. */
-.cp-hero-visual{position:relative;min-width:0;width:100%;max-width:480px;justify-self:center;align-self:center}
-.cp-hero-visual>svg{display:block;width:100%;height:auto;overflow:visible;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.cp-hero-orbit{stroke:#a3c7e8;opacity:.08}
-.cp-hero-orbit-inner{opacity:.05}
-.cp-hero-connections{stroke:#31445b}
-.cp-hero-streams{stroke:#2ccec2;stroke-dasharray:.16 .84}
-.cp-hero-streams path{animation:cp-hero-flow 10s ease-in-out infinite;opacity:0}
-.cp-hero-streams path:nth-child(2){animation-delay:2.5s}
-.cp-hero-streams path:nth-child(3){animation-delay:5s}
-.cp-hero-streams path:nth-child(4){animation-delay:7.5s}
-.cp-hero-nodes{fill:#162130;stroke:#35485d}
-.cp-hero-icons{color:#8cbff7}
-.cp-hero-labels{fill:#a1afc1;stroke:none;font-family:inherit;font-size:12px;letter-spacing:.1px}
-.cp-hero-hub{fill:#192e3b;stroke:#2ccec2;stroke-opacity:.65}
-.cp-hero-person{stroke:#b7e7e3;stroke-width:1.7}
-.cp-hero-status{fill:#2ccec2;stroke:#111724;stroke-width:3}
-.cp-hero-pulse{stroke:#2ccec2;transform-origin:230px 202px;animation:cp-hero-breathe 5s ease-in-out infinite}
-.cp-hero-caption{text-align:center;margin-top:-4px}
-.cp-hero-caption>span{font-family:ui-monospace,monospace;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:#8094aa}
-.cp-hero-caption>p{font-size:19px;line-height:1.4;letter-spacing:-.03em;margin:10px 0 0;color:#dce6ef}
-@keyframes cp-hero-flow{0%,5%{stroke-dashoffset:1;opacity:0}10%{opacity:1}30%{stroke-dashoffset:0;opacity:1}38%,100%{stroke-dashoffset:0;opacity:0}}
-@keyframes cp-hero-breathe{0%,100%{transform:scale(1);opacity:.08}50%{transform:scale(1.08);opacity:.25}}
-@media(max-width:1023px){.cp-hero-visual{max-width:390px;margin-top:4px}}
-@media(max-width:479px){.cp-hero-visual{max-width:340px}.cp-hero-labels{font-size:15px}}
-@media(prefers-reduced-motion:reduce){.cp-hero-streams path,.cp-hero-pulse{animation:none!important}.cp-hero-streams{display:none}.cp-hero-pulse{opacity:.15}}
-/* Compartners — scoped, dependency-free illustration styles */
-.cp-illustration{--cp-bg:#f4f7fa;--cp-paper:#fff;--cp-ink:#33445a;--cp-line:#cedae4;--cp-blue:#0b72fe;--cp-teal:#19bbae;--cp-soft:#e7f4f6;position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;min-height:380px;border-radius:28px;background:var(--cp-bg)}
-.cp-illustration--dark{--cp-bg:#111b29;--cp-paper:#142131;--cp-ink:#cedce9;--cp-line:#34495e;--cp-blue:#55a3ff;--cp-teal:#2ccec2;--cp-soft:#152d36}
-.cp-illustration svg{display:block;width:100%;max-width:540px;height:auto;overflow:visible;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.cp-illustration .cp-halo{fill:var(--cp-soft);opacity:.55;stroke:none}
+// Stilar för illustrationerna. Rörelsen styrs av scrollen i ServiceSection.
+const illustrationStyles = `
+.cp-illustration{--cp-paper:#fff;--cp-ink:#33445a;--cp-line:#cedae4;--cp-blue:#0b72fe;--cp-teal:#19bbae;display:grid;place-items:center}
+.cp-illustration--dark{--cp-paper:#142131;--cp-ink:#cedce9;--cp-line:#34495e;--cp-blue:#55a3ff;--cp-teal:#2ccec2}
+.cp-illustration svg{display:block;width:100%;max-width:640px;max-height:46svh;height:auto;overflow:visible;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:round}
+.cp-illustration .cp-halo{display:none}
 .cp-illustration .cp-paper{fill:var(--cp-paper);stroke:var(--cp-ink)}
 .cp-illustration .cp-ink{stroke:var(--cp-ink)}
-.cp-illustration .cp-structure{stroke:var(--cp-line)}
-.cp-illustration .cp-accent{stroke:var(--cp-blue)}
-.cp-illustration .cp-flow{stroke:var(--cp-teal);stroke-dasharray:.12 .88;animation:cp-flow 7s ease-in-out infinite}
-.cp-illustration .cp-signal,.cp-illustration .cp-dots{fill:var(--cp-teal)}
-.cp-illustration .cp-handset{transform-box:fill-box;transform-origin:center;animation:cp-ring 7s ease-in-out infinite}
-.cp-illustration .cp-destination{animation:cp-destination 7s ease-in-out infinite}
-.cp-illustration .cp-wave path{transform-box:fill-box;transform-origin:center;animation:cp-wave 3.6s ease-in-out infinite}
-.cp-illustration .cp-wave path:nth-child(2n){animation-delay:-.6s}.cp-illustration .cp-wave path:nth-child(3n){animation-delay:-1.4s}
-.cp-illustration .cp-text-lines path{transform-box:fill-box;transform-origin:left;animation:cp-write 8s ease-in-out infinite}
-.cp-illustration .cp-text-lines path:nth-child(2){animation-delay:.35s}.cp-illustration .cp-text-lines path:nth-child(3){animation-delay:.7s}.cp-illustration .cp-text-lines path:nth-child(4){animation-delay:1.05s}
+.cp-illustration .cp-structure,.cp-illustration .cp-paper.cp-structure,.cp-illustration .cp-route-base{stroke:var(--cp-line)}
+.cp-illustration .cp-accent,.cp-illustration .cp-paper.cp-accent,.cp-illustration .cp-route{stroke:var(--cp-blue)}
+.cp-illustration .cp-flow,.cp-illustration .cp-check{stroke:var(--cp-teal)}
 .cp-illustration .cp-badge{fill:var(--cp-paper);stroke:var(--cp-teal)}
-.cp-illustration .cp-check{stroke:var(--cp-teal);stroke-dasharray:30;stroke-dashoffset:0;animation:cp-check 8s ease-in-out infinite}
-.cp-illustration .cp-route-base{stroke:var(--cp-line);stroke-width:2}
-.cp-illustration .cp-route{stroke:var(--cp-blue);stroke-width:2;stroke-dasharray:1;animation:cp-route 9s ease-in-out infinite}
-.cp-illustration .cp-map{opacity:.55}.cp-illustration .cp-pin{animation:cp-destination 9s ease-in-out infinite}
-.cp-illustration .cp-dots circle{animation:cp-dot 5s ease-in-out infinite}.cp-illustration .cp-dots circle:nth-child(2){animation-delay:.18s}.cp-illustration .cp-dots circle:nth-child(3){animation-delay:.36s}
-.cp-illustration[data-paused="true"] *{animation-play-state:paused!important}
-@keyframes cp-flow{0%,12%{stroke-dashoffset:1;opacity:0}18%{opacity:1}55%,65%{stroke-dashoffset:0;opacity:1}78%,100%{stroke-dashoffset:0;opacity:0}}
-@keyframes cp-ring{0%,5%,15%,100%{transform:rotate(0)}7%,11%{transform:rotate(-7deg)}9%,13%{transform:rotate(7deg)}}
-@keyframes cp-destination{0%,42%,80%,100%{opacity:.6}52%,68%{opacity:1}}
-@keyframes cp-wave{0%,100%{transform:scaleY(.6)}25%{transform:scaleY(1)}50%{transform:scaleY(.45)}75%{transform:scaleY(.8)}}
-@keyframes cp-write{0%,8%{transform:scaleX(.2);opacity:.35}32%,82%{transform:scaleX(1);opacity:1}100%{transform:scaleX(.2);opacity:.35}}
-@keyframes cp-check{0%,35%{stroke-dashoffset:30;opacity:.3}52%,90%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:30;opacity:.3}}
-@keyframes cp-route{0%,10%{stroke-dashoffset:1}60%,87%{stroke-dashoffset:0}100%{stroke-dashoffset:1}}
-@keyframes cp-dot{0%,45%,75%,100%{opacity:.45;transform:translateY(0)}58%{opacity:1;transform:translateY(-2px)}}
-@media(min-width:768px){.cp-illustration{min-height:480px}}
-@media(max-width:480px){.cp-illustration{min-height:290px;border-radius:22px}}
-@media(prefers-reduced-motion:reduce){.cp-illustration *{animation:none!important;transform:none!important}.cp-illustration .cp-flow{display:none}.cp-illustration .cp-route,.cp-illustration .cp-check{stroke-dashoffset:0}}
+.cp-illustration .cp-signal,.cp-illustration .cp-dots{fill:var(--cp-teal)}
+.cp-illustration .cp-map{opacity:.55}
 `;
 
-
-export type ServiceKind = "telefoni" | "transkribering" | "korjournal" | "support";
+export type ServiceKind = "telefoni" | "telefonpark" | "transkribering" | "korjournal" | "hemsidor" | "support";
 type Props = { kind: ServiceKind; dark?: boolean; className?: string };
 
 /** Decorative illustrations: service meaning is provided by the adjacent heading. */
 export function ServiceIllustration({ kind, dark = false, className = "" }: Props) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const element = ref.current;
-    if (!element || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(([entry]) => {
-      element.dataset.paused = String(!entry.isIntersecting);
-    }, { rootMargin: "80px" });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
   return (
-    <div ref={ref} aria-hidden="true" className={`cp-illustration ${dark ? "cp-illustration--dark" : ""} ${className}`}>
+    <div aria-hidden="true" className={`cp-illustration ${dark ? "cp-illustration--dark" : ""} ${className}`}>
       {artwork[kind]}
     </div>
   );
@@ -519,6 +324,29 @@ const artwork: Record<ServiceKind, ReactNode> = {
   <g className="cp-destination"><circle className="cp-paper" cx="330" cy="86" r="19"/><g className="cp-accent"><circle cx="330" cy="82" r="5"/><path d="M321 95Q321 88 330 88Q339 88 339 95"/></g></g>
   <g className="cp-structure"><circle cx="330" cy="150" r="19"/><circle cx="330" cy="146" r="5"/><path d="M321 159Q321 152 330 152Q339 152 339 159"/><circle cx="330" cy="214" r="19"/><circle cx="330" cy="210" r="5"/><path d="M321 223Q321 216 330 216Q339 216 339 223"/></g>
   <circle className="cp-signal" cx="108" cy="150" r="3"/>
+</svg>
+  ),
+  telefonpark: (
+    <svg viewBox="0 0 420 300" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <circle className="cp-halo" cx="210" cy="150" r="96"/>
+  <path className="cp-structure" d="M72 236H348"/>
+  <g className="cp-structure"><rect className="cp-paper cp-structure" x="92" y="108" width="68" height="114" rx="15"/><rect className="cp-paper cp-structure" x="260" y="108" width="68" height="114" rx="15"/><path d="M116 120H136M284 120H304"/></g>
+  <rect className="cp-paper" x="160" y="68" width="100" height="164" rx="20"/>
+  <path className="cp-ink" d="M196 83H224"/>
+  <path className="cp-accent" d="M210 112L240 123V148Q240 177 210 190Q180 177 180 148V123Z"/>
+  <path className="cp-check" d="M197 149L206 158L224 140"/>
+</svg>
+  ),
+  hemsidor: (
+    <svg viewBox="0 0 420 300" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <circle className="cp-halo" cx="210" cy="150" r="96"/>
+  <rect className="cp-paper" x="82" y="64" width="256" height="172" rx="18"/>
+  <path className="cp-structure" d="M82 98H338"/>
+  <g className="cp-dots"><circle cx="102" cy="81" r="3"/><circle cx="115" cy="81" r="3"/><circle cx="128" cy="81" r="3"/></g>
+  <g className="cp-text-lines cp-ink"><path d="M108 128H190"/><path d="M108 144H170"/><path d="M108 168H182"/><path d="M108 181H158"/></g>
+  <rect className="cp-accent" x="108" y="199" width="52" height="19" rx="9.5"/>
+  <rect className="cp-structure" x="220" y="122" width="92" height="90" rx="12"/>
+  <g className="cp-destination"><path className="cp-paper cp-accent" d="M278 188L326 206L305 214L295 235Z"/></g>
 </svg>
   ),
   transkribering: (

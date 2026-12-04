@@ -1,297 +1,153 @@
-const inputs = [
-  { label: "Människorna", y: 68 },
-  { label: "Arbetssätten", y: 180 },
-  { label: "Systemen", y: 292 },
+import { useEffect, useRef, useState } from "react";
+import { gsap, useGSAP, NO_REDUCED_MOTION } from "@/lib/gsap";
+
+// Alla trådar slutar rakt, mitt i var sin tredjedel (x = 100, 300, 500)
+const threads = [
+  {
+    label: "Människorna",
+    color: "#0B72FE",
+    d: "M230 0C230 70 390 110 390 200C390 270 270 280 260 220C250 160 340 150 330 230C320 320 100 330 100 450V600",
+  },
+  {
+    label: "Arbetssätten",
+    color: "#12B4F0",
+    d: "M300 0C300 80 200 100 210 180C220 270 400 260 390 330C380 390 300 370 300 450V600",
+  },
+  {
+    label: "Systemen",
+    color: "#2CCEC2",
+    d: "M370 0C370 80 200 100 220 200C240 290 350 140 380 190C420 260 500 330 500 450V600",
+  },
 ];
 
-const inputPaths = [
-  "M152 68H174C210 68 190 180 236 180",
-  "M152 180H236",
-  "M152 292H174C210 292 190 180 236 180",
-];
-
-function NeedsAnalysisGraphic() {
-  return (
-    <svg
-      viewBox="0 0 560 360"
-      fill="none"
-      className="block h-auto w-full overflow-visible"
-      role="img"
-      aria-label="Människorna, arbetssätten och systemen samlas i en behovsanalys som leder till rätt lösning."
-    >
-      {/* Kopplingar in till analysen */}
-      <g
-        stroke="white"
-        strokeOpacity=".15"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      >
-        {inputPaths.map((path) => (
-          <path key={path} d={path} />
-        ))}
-
-        <path d="M344 180H414" />
-      </g>
-
-      {/* Inkommande signaler */}
-      {inputPaths.map((path) => (
-        <circle
-          key={path}
-          className="needs-analysis-motion"
-          r="3"
-          fill="#1694FC"
-          opacity="0"
-        >
-          <animateMotion
-            path={path}
-            dur="7s"
-            keyPoints="0;1;1"
-            keyTimes="0;0.43;1"
-            calcMode="linear"
-            repeatCount="indefinite"
-          />
-
-          <animate
-            attributeName="opacity"
-            values="0;0.9;0.9;0;0"
-            keyTimes="0;0.08;0.36;0.44;1"
-            dur="7s"
-            repeatCount="indefinite"
-          />
-        </circle>
-      ))}
-
-      {/* Tre områden att förstå */}
-      {inputs.map(({ label, y }, index) => (
-        <g key={label}>
-          <rect
-            x="12"
-            y={y - 25}
-            width="140"
-            height="50"
-            rx="14"
-            fill="#0D1217"
-            stroke="white"
-            strokeOpacity=".12"
-          />
-
-          <circle
-            cx="33"
-            cy={y}
-            r="3"
-            fill="#1694FC"
-            opacity=".8"
-          />
-
-          <text
-            x="47"
-            y={y + 4}
-            fill="#D2D9E1"
-            fontSize="12"
-            fontFamily="inherit"
-          >
-            {label}
-          </text>
-        </g>
-      ))}
-
-      {/* Behovsanalys */}
-      <circle
-        cx="290"
-        cy="180"
-        r="68"
-        stroke="#12B4F0"
-        strokeOpacity=".1"
-      />
-
-      <circle
-        className="needs-analysis-motion"
-        cx="290"
-        cy="180"
-        r="59"
-        stroke="#12B4F0"
-        strokeOpacity="0"
-      >
-        <animate
-          attributeName="r"
-          values="56;67;67"
-          keyTimes="0;0.65;1"
-          dur="7s"
-          repeatCount="indefinite"
-        />
-
-        <animate
-          attributeName="stroke-opacity"
-          values="0;0;0.3;0;0"
-          keyTimes="0;0.35;0.46;0.7;1"
-          dur="7s"
-          repeatCount="indefinite"
-        />
-      </circle>
-
-      <circle
-        cx="290"
-        cy="180"
-        r="54"
-        fill="#0C151D"
-        stroke="#1694FC"
-        strokeOpacity=".4"
-      />
-
-      {/* Samtalssymbol */}
-      <g
-        stroke="#5AC7D0"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M280 153h20a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5h-11l-7 5v-5h-2a5 5 0 0 1-5-5v-10a5 5 0 0 1 5-5Z" />
-        <path d="M283 161h14M283 166h9" />
-      </g>
-
-      <text
-        x="290"
-        y="199"
-        textAnchor="middle"
-        fill="#F2F5F8"
-        fontSize="12"
-        fontWeight="500"
-        fontFamily="inherit"
-      >
-        Behovsanalys
-      </text>
-
-      {/* En gemensam väg vidare */}
-      <g className="needs-analysis-motion" opacity="0">
-        <animateMotion
-          path="M344 180H414"
-          dur="7s"
-          keyPoints="0;0;1;1"
-          keyTimes="0;0.5;0.78;1"
-          calcMode="linear"
-          repeatCount="indefinite"
-        />
-
-        <animate
-          attributeName="opacity"
-          values="0;0;1;1;0;0"
-          keyTimes="0;0.48;0.53;0.73;0.8;1"
-          dur="7s"
-          repeatCount="indefinite"
-        />
-
-        <circle r="8" fill="#3BBBA0" opacity=".12" />
-        <circle r="3" fill="#3BBBA0" />
-      </g>
-
-      {/* Resultatet */}
-      <rect
-        x="414"
-        y="145"
-        width="134"
-        height="70"
-        rx="16"
-        fill="#0B1916"
-        stroke="#3BBBA0"
-        strokeOpacity=".3"
-      />
-
-      <circle
-        cx="481"
-        cy="167"
-        r="9"
-        fill="#3BBBA0"
-        fillOpacity=".12"
-      />
-
-      <path
-        d="m477 167 3 3 5-6"
-        stroke="#61CFAE"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-
-      <text
-        x="481"
-        y="197"
-        textAnchor="middle"
-        fill="#D9EEE7"
-        fontSize="12"
-        fontWeight="500"
-        fontFamily="inherit"
-      >
-        Rätt lösning
-      </text>
-
-      <text
-        x="290"
-        y="280"
-        textAnchor="middle"
-        fill="#8B99A7"
-        fontSize="11"
-        fontFamily="inherit"
-      >
-        Era behov styr. Inte leverantören.
-      </text>
-    </svg>
-  );
-}
+// Räknar om banorna (ritade i 600x600) till pixlar. Då slipper vi töja SVG:n,
+// och varje tråd kan ritas längs sin egen bana.
+const scalePath = (d: string, width: number, height: number) =>
+  d.replace(/([MCV])([^MCV]+)/g, (_, command: string, args: string) => {
+    const numbers = args.trim().split(/\s+/).map(Number);
+    const scaled = numbers.map((n, i) =>
+      command !== "V" && i % 2 === 0 ? (n * width) / 600 : (n * height) / 600,
+    );
+    return command + scaled.join(" ");
+  });
 
 export default function MethodSection() {
+  const root = useRef<HTMLElement>(null);
+  const canvas = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 600, height: 600 });
+
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      if (width && height) setSize({ width, height });
+    });
+    observer.observe(canvas.current!);
+    return () => observer.disconnect();
+  }, []);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add(NO_REDUCED_MOTION, () => {
+        // Sektionen ligger kvar medan trådarna reds ut neråt
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: root.current,
+              start: "top top",
+              end: "+=160%",
+              pin: true,
+              scrub: 0.6,
+              anticipatePin: 1,
+            },
+          })
+          // Rubriken kommer fram ett ord i taget (opacity, så skärmläsare hittar den)
+          .from("[data-word]", { opacity: 0, y: 24, duration: 0.15, stagger: 0.15 })
+          // Varje tråd ritas längs sin egen bana, lite förskjutna
+          .addLabel("threads")
+          .from(
+            "[data-thread]",
+            { attr: { "stroke-dashoffset": 1 }, duration: 1, ease: "none", stagger: 0.25 },
+            "threads",
+          )
+          // Namnet tonas in när dess tråd är framme
+          .from("[data-label]", { autoAlpha: 0, y: 10, duration: 0.15, stagger: 0.25 }, "threads+=0.9")
+          .from("[data-body]", { autoAlpha: 0, y: 12, duration: 0.2 }, ">")
+          // En kort paus innan sidan scrollar vidare
+          .to({}, { duration: 0.2 });
+      });
+
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+
   return (
     <section
+      ref={root}
       aria-labelledby="method-title"
-      className="bg-white text-white"
+      className="flex h-[100svh] min-h-[620px] bg-white p-5 text-white"
     >
-      <style>
-        {`
-          @media (prefers-reduced-motion: reduce) {
-            .needs-analysis-motion {
-              display: none;
-            }
-          }
-        `}
-      </style>
-
-      <div className="relative isolate m-5 overflow-hidden rounded-lg bg-[#050607] px-5 py-14 md:px-8 md:py-24 lg:py-28">
+      <div className="relative isolate flex min-w-0 flex-1 flex-col items-center overflow-hidden rounded-lg bg-[#050607] px-5 pb-10 pt-[11vh] text-center md:px-8 md:pb-14">
         {/* Mjukt bakgrundsljus */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -left-[180px] top-[20%] -z-10 h-[520px] w-[520px] rounded-full bg-[#12B4F0]/10 blur-[130px]"
+          className="pointer-events-none absolute left-1/2 top-[30%] -z-10 h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-[#12B4F0]/10 blur-[130px]"
         />
 
-        <div className="mx-auto grid w-full max-w-[1240px] items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          {/* Vänster */}
-          <div>
-            <h2
-              id="method-title"
-              className="m-0 text-[48px] font-semibold leading-[0.94] tracking-[-0.06em] sm:text-[58px] md:text-[72px] lg:text-[88px]"
+        <h2
+          id="method-title"
+          className="m-0 text-[clamp(38px,min(7vw,9vh),88px)] font-semibold leading-[0.98] tracking-[-0.06em]"
+        >
+          <span data-word className="inline-block">Koppla ihop.</span>{" "}
+          <br className="sm:hidden" />
+          <span data-word className="inline-block">Förenkla.</span>
+          <br />
+          <span data-word className="inline-block bg-gradient-to-r from-[#0B72FE] via-[#12B4F0] to-[#2CCEC2] bg-clip-text text-transparent">
+            Förstärk.
+          </span>
+        </h2>
+
+        {/* Trådarna tar den höjd som blir över */}
+        <div className="mt-6 flex min-h-0 w-full max-w-[720px] flex-1 flex-col">
+          <div ref={canvas} className="relative min-h-0 flex-1">
+            <svg
+              viewBox={`0 0 ${size.width} ${size.height}`}
+              fill="none"
+              className="absolute inset-0 h-full w-full overflow-visible"
+              aria-hidden="true"
+              focusable="false"
             >
-              Koppla ihop.
-              <br />
-              Förenkla.
-              <br />
-
-              <span className="bg-gradient-to-r from-[#0B72FE] via-[#12B4F0] to-[#2CCEC2] bg-clip-text text-transparent">
-                Förstärk.
-              </span>
-            </h2>
+              {threads.map(({ label, color, d }) => (
+                <path
+                  key={label}
+                  data-thread
+                  d={scalePath(d, size.width, size.height)}
+                  pathLength={1}
+                  strokeDasharray="1 1"
+                  strokeDashoffset={0}
+                  stroke={color}
+                  strokeWidth="2"
+                />
+              ))}
+            </svg>
           </div>
 
-          {/* Höger */}
-          <div className="min-w-0">
-   
-
-            <NeedsAnalysisGraphic />
-
-            <p className="mb-0 mt-3 max-w-[440px] text-sm leading-7 text-white/55">
-              Vi lär känna er verksamhet och tar reda på vad som
-              fungerar, vad som skaver och vad ni behöver framåt.
-              Sedan formar vi lösningen tillsammans.
-            </p>
-          </div>
+          <ul className="m-0 grid list-none grid-cols-3 p-0 pt-4">
+            {threads.map(({ label }) => (
+              <li key={label} data-label className="text-[14px] font-medium text-[#F2F5F8] sm:text-lg">
+                {label}
+              </li>
+            ))}
+          </ul>
         </div>
+
+        <p data-body className="mb-0 mt-6 max-w-[520px] text-sm leading-7 text-white/55 md:text-base">
+          Vi lär känna er verksamhet och tar reda på vad som fungerar, vad som
+          skaver och vad ni behöver framåt. Sedan formar vi lösningen
+          tillsammans.
+        </p>
       </div>
     </section>
   );

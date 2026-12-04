@@ -53,8 +53,8 @@ const THEME_IDS: ThemeId[] = ["fog", "fall", "winter", "spring", "summer"];
 const STORAGE_KEY = "compartners.hero.brightness.v1";
 
 // Animationsinställningar – justera här om du vill ha det långsammare/snabbare.
-const FADE_DURATION_MS = 1600;          // opacity på text och knappar
-const SLIDE_DURATION_MS = 1600;         // upp-glidningen
+const FADE_DURATION_MS = 800;           // opacity på text och knappar
+const SLIDE_DURATION_MS = 900;          // upp-glidningen
 const OPACITY_EASING = "cubic-bezier(0.4, 0, 0.2, 1)";   // mjuk in och ut
 const SLIDE_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";   // snabb start, mjuk landning
 
@@ -221,7 +221,7 @@ const Hero = ({ showPreviewControls = import.meta.env.DEV }: HeroProps) => {
   const videoError = playback?.source === theme.video && playback.status === "error";
   const overlaysVisible = !showPreviewControls || showOverlays;
   const contentVisible = !showPreviewControls || showContent;
-  const filterFor = (mode: MediaMode) => `brightness(${levels[mode]}) saturate(0.9) contrast(0.95)`;
+  const filterFor = (mode: MediaMode) => `brightness(${levels[mode]}) contrast(1.04)`;
 
   // Fade up: opacity och transform har egna kurvor, så fade:n känns mjuk
   // medan upp-glidningen fortfarande landar snyggt. Av vid "reduce motion".
@@ -250,7 +250,7 @@ const Hero = ({ showPreviewControls = import.meta.env.DEV }: HeroProps) => {
   }
 
   return (
-    <section className="relative flex min-h-[760px] h-[100vh] max-h-[1020px] items-center overflow-hidden bg-[#050607] text-white">
+    <section className="relative flex min-h-[760px] h-dvh max-h-[1020px] items-center overflow-hidden bg-[#050607] text-white">
       {/* BACKGROUND */}
       <div className="absolute inset-0 bg-[#050607]">
         {/* Stillbild visas direkt */}
@@ -262,7 +262,6 @@ const Hero = ({ showPreviewControls = import.meta.env.DEV }: HeroProps) => {
           className="
             absolute inset-0 h-full w-full
             object-cover object-center
-            saturate-[0.9] contrast-[0.95]
           "
           style={{
             filter: filterFor("image"),
@@ -275,8 +274,7 @@ const Hero = ({ showPreviewControls = import.meta.env.DEV }: HeroProps) => {
           className={`
             absolute inset-0 h-full w-full
             object-cover object-center
-            saturate-[0.9] contrast-[0.95]
-            transition-opacity duration-[2000ms] ease-in-out
+            transition-opacity duration-[1200ms] ease-in-out
             motion-reduce:transition-none
             ${videoReady ? "opacity-100" : "opacity-0"}
           `}
@@ -357,9 +355,9 @@ const Hero = ({ showPreviewControls = import.meta.env.DEV }: HeroProps) => {
               text-white/80
               md:text-[18px]
               md:leading-8
-              ${fadeUp(200).className}
+              ${fadeUp(120).className}
             `}
-            style={fadeUp(200).style}
+            style={fadeUp(120).style}
           >
             Vi hjälper företag att få telefoni, smart teknik och support
             att fungera som en sammanhängande del av verksamheten —
@@ -368,8 +366,8 @@ const Hero = ({ showPreviewControls = import.meta.env.DEV }: HeroProps) => {
 
           {/* Actions – wrappern sköter fade up, knapparna behåller sin hover */}
           <div
-            className={`mt-8 flex flex-col gap-3 sm:flex-row ${fadeUp(400).className}`}
-            style={fadeUp(400).style}
+            className={`mt-8 flex flex-col gap-3 sm:flex-row ${fadeUp(240).className}`}
+            style={fadeUp(240).style}
           >
             <a
               href="#kontakt"
@@ -492,5 +490,4 @@ const Hero = ({ showPreviewControls = import.meta.env.DEV }: HeroProps) => {
     </section>
   );
 };
-
 export default Hero;

@@ -1,86 +1,66 @@
+import { useRef } from "react";
+import { gsap, useGSAP, NO_REDUCED_MOTION } from "@/lib/gsap";
+
 const values = [
-  {
-    number: "01",
-    title: "Koppla ihop",
-    text: "Vi börjar med att förstå människor, arbetssätt, system och behov.",
-  },
-  {
-    number: "02",
-    title: "Förenkla",
-    text: "Vi minskar onödig komplexitet och samlar det som hör ihop.",
-  },
-  {
-    number: "03",
-    title: "Förstärk",
-    text: "När grunden fungerar använder vi teknik, data och AI för att skapa mer effekt.",
-  },
+  { title: "Koppla ihop", text: "Vi börjar med att förstå människor, arbetssätt, system och behov." },
+  { title: "Förenkla", text: "Vi minskar onödig komplexitet och samlar det som hör ihop." },
+  { title: "Förstärk", text: "När grunden fungerar använder vi teknik, data och AI för att skapa mer effekt." },
 ];
 
 export default function AboutValues() {
+  const root = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add(NO_REDUCED_MOTION, () => {
+        // Varje rad fylls i när den scrollas fram
+        gsap.utils.toArray<HTMLElement>("[data-row]").forEach((row) => {
+          gsap
+            .timeline({
+              defaults: { ease: "none" },
+              scrollTrigger: { trigger: row, start: "top 90%", end: "top 55%", scrub: 0.4 },
+            })
+            .from(row.querySelector("[data-line]"), { scaleX: 0, transformOrigin: "left center" })
+            .from(row.querySelector("[data-title]"), { opacity: 0.12, x: -32 }, 0)
+            .from(row.querySelector("[data-text]"), { opacity: 0, y: 20 }, 0.3);
+        });
+      });
+
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+
   return (
-    <section className="relative overflow-hidden bg-white">
-                  <div className="inset-0 m-5 min-h-max bg-[#F4F7FA] p-8 rounded-lg -z-10 md:py-24 lg:py-32" >
-
-      <div className="mx-auto w-full max-w-[1240px] px-5 md:px-8">
-        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-end lg:gap-24">
-          <div>
-            <h2 className="text-[42px] font-semibold leading-[0.98] tracking-[-0.055em] text-[#171C25] sm:text-[52px] md:text-[64px]">
-              En enkel princip
-              <br />
-              genom hela resan.
-            </h2>
-          </div>
-
-          <p className="max-w-[520px] text-[16px] leading-8 text-[#667181]">
-            Vi försöker inte börja med den mest avancerade lösningen.
-            Vi börjar med det som behöver fungera bättre.
+    <section ref={root} className="flex min-h-[100svh] items-center bg-white px-5 py-24 text-[#171C25] md:px-8">
+      <div className="mx-auto w-full max-w-[1240px]">
+        <div className="grid gap-6 md:grid-cols-2 md:items-end">
+          <h2 className="m-0 text-[clamp(36px,4.4vw,64px)] font-semibold leading-[1.02] tracking-[-0.055em]">
+            En enkel princip
+            <br />
+            genom hela resan.
+          </h2>
+          <p className="m-0 max-w-[480px] text-[16px] leading-8 text-[#556070]">
+            Vi försöker inte börja med den mest avancerade lösningen. Vi börjar
+            med det som behöver fungera bättre.
           </p>
         </div>
 
-        <div className="mt-14 grid gap-3 md:mt-16 lg:grid-cols-3">
+        <ol className="m-0 mt-16 list-none p-0">
           {values.map((value) => (
-            <article
-              key={value.number}
-              className="
-                group relative min-h-[310px] overflow-hidden
-                rounded-[24px] border border-[#DFE6EB] bg-white p-7
-                transition-all duration-300
-                hover:-translate-y-1
-                hover:shadow-[0_24px_60px_rgba(19,31,49,0.08)]
-              "
-            >
-              <span className="font-mono text-[10px] text-[#8A96A3]">
-                {value.number}
-              </span>
-
-              {/* signal */}
-              <div className="absolute right-7 top-7 flex items-end gap-1">
-                <span className="h-2 w-1 rounded-full bg-[#0B72FE]/25" />
-                <span className="h-4 w-1 rounded-full bg-[#12B4F0]/40" />
-                <span className="h-6 w-1 rounded-full bg-[#2CCEC2]/60" />
-              </div>
-
-              <div className="mt-24">
-                <h3 className="text-[27px] font-semibold tracking-[-0.045em] text-[#171C25]">
-                  {value.title}
-                </h3>
-
-                <p className="mt-4 max-w-[350px] leading-7 text-[#667181]">
-                  {value.text}
-                </p>
-              </div>
-
-              <div
-                className="
-                  absolute bottom-0 left-7 right-7 h-px origin-left scale-x-0
-                  bg-gradient-to-r from-[#0B72FE] via-[#12B4F0] to-[#2CCEC2]
-                  transition-transform duration-500 group-hover:scale-x-100
-                "
-              />
-            </article>
+            <li key={value.title} data-row className="relative grid gap-3 py-9 md:grid-cols-[1.5fr_1fr] md:items-center md:gap-10">
+              <span aria-hidden="true" data-line className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#0B72FE] via-[#12B4F0] to-[#2CCEC2]" />
+              <h3 data-title className="m-0 text-[clamp(42px,7vw,104px)] font-semibold leading-none tracking-[-0.062em]">
+                {value.title}
+              </h3>
+              <p data-text className="m-0 max-w-[400px] text-[17px] leading-8 text-[#556070]">
+                {value.text}
+              </p>
+            </li>
           ))}
-        </div>
-      </div>
+        </ol>
       </div>
     </section>
   );
