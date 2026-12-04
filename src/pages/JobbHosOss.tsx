@@ -5,12 +5,12 @@ import Footer from "@/components/layout/Footer";
 // ───────────────────────── Konstanter ─────────────────────────
 const W = 420;
 const H = 640;
-const PADDLE_W = 96;
+const PADDLE_W = 64;
 const PADDLE_H = 14;
 const PADDLE_Y = H - 64;
-const START_LIVES = 5;
-const CATCHES_PER_LEVEL = 12;
-const BEST_KEY = "compartners.404.best.v1";
+const START_LIVES = 2;
+const CATCHES_PER_LEVEL = 5;
+const BEST_KEY = "compartners.404.best.v3";
 const BLUE = "#0B72FE";
 const CYAN = "#12B4F0";
 const TEAL = "#2CCEC2";
@@ -137,11 +137,11 @@ function saveBest(v: number) {
 }
 function pickKind(level: number): Kind {
   const r = Math.random();
-  const spam = Math.min(0.34, 0.2 + level * 0.012);
+  const spam = Math.min(0.42, 0.28 + level * 0.018);
   const vip = spam + 0.05;
-  const shield = vip + 0.035;
-  const slow = shield + 0.035;
-  const magnet = slow + 0.035;
+  const shield = vip + 0.015;
+  const slow = shield + 0.015;
+  const magnet = slow + 0.015;
   if (r < spam) return "spam";
   if (r < vip) return "vip";
   if (r < shield) return "shield";
@@ -150,10 +150,10 @@ function pickKind(level: number): Kind {
   return "call";
 }
 function verdict(score: number): string {
-  if (score < 60) return "Linjen gick ned redan vid första ringsignalen. Det händer de bästa.";
-  if (score < 160) return "Helt okej som telefonist. Kaffet väntar.";
-  if (score < 320) return "Imponerande svarstid. Kunderna hade varit nöjda.";
-  if (score < 600) return "Det här är växelproffs-nivå. Nästan misstänkt bra.";
+  if (score < 100) return "Linjen gick ned redan vid första ringsignalen. Det händer de bästa.";
+  if (score < 300) return "Helt okej som telefonist. Kaffet väntar.";
+  if (score < 700) return "Imponerande svarstid. Kunderna hade varit nöjda.";
+  if (score < 1500) return "Det här är växelproffs-nivå. Nästan misstänkt bra.";
   return "Vilken poäng! Vi gillar ditt driv. Hör gärna av dig.";
 }
 // ───────────────────────── Ritfunktioner ─────────────────────────
@@ -466,14 +466,14 @@ function CareersGame() {
       if (g.phase !== "playing") return;
       // Tangentbord
       const dir = (g.keys.right ? 1 : 0) - (g.keys.left ? 1 : 0);
-      if (dir) g.target = clamp(g.target + dir * 620 * dt, PADDLE_W / 2, W - PADDLE_W / 2);
+      if (dir) g.target = clamp(g.target + dir * 900 * dt, PADDLE_W / 2, W - PADDLE_W / 2);
       g.slow = Math.max(0, g.slow - dt);
       g.magnet = Math.max(0, g.magnet - dt);
       const ts = g.slow > 0 ? 0.55 : 1;
       // Spawn
       g.spawnTimer -= dt * ts;
       if (g.spawnTimer <= 0) {
-        const interval = Math.max(0.3, 0.85 - g.level * 0.05) * (0.75 + Math.random() * 0.5);
+        const interval = Math.max(0.26, 0.6 - g.level * 0.05) * (0.75 + Math.random() * 0.5);
         g.spawnTimer += interval;
         const kind = pickKind(g.level);
         const r = kind === "vip" ? 16 : 15;
@@ -481,7 +481,7 @@ function CareersGame() {
           x: r + 10 + Math.random() * (W - 2 * r - 20),
           y: -r,
           r,
-          vy: Math.min(520, 150 + g.level * 20 + Math.random() * 40),
+          vy: Math.min(760, 250 + g.level * 42 + Math.random() * 60),
           kind,
           spin: Math.random() * Math.PI * 2,
         });
