@@ -141,3 +141,105 @@
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------
+   Tomtens tappade paket
+   --------------------------------------------------------- */
+
+.xmas-gift {
+  position: fixed;
+  z-index: 56;
+  padding: 6px;
+  margin: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+  animation:
+    xmas-gift-fall 1.6s cubic-bezier(0.45, 0, 0.9, 0.6) forwards,
+    xmas-gift-fade 0.8s ease-in 17.2s forwards;
+}
+
+.xmas-gift svg {
+  display: block;
+  animation: xmas-gift-wobble 1.8s ease-in-out 1.9s infinite;
+}
+
+.xmas-gift:hover svg,
+.xmas-gift:focus-visible svg {
+  scale: 1.15;
+}
+
+@keyframes xmas-gift-fall {
+  0% {
+    transform: translateY(0) rotate(-20deg);
+  }
+  85% {
+    transform: translateY(var(--fall)) rotate(10deg);
+  }
+  92% {
+    transform: translateY(calc(var(--fall) - 14px)) rotate(4deg);
+  }
+  100% {
+    transform: translateY(var(--fall)) rotate(0deg);
+  }
+}
+
+@keyframes xmas-gift-wobble {
+  0%, 70%, 100% { rotate: 0deg; }
+  76% { rotate: -9deg; }
+  84% { rotate: 7deg; }
+  92% { rotate: -4deg; }
+}
+
+@keyframes xmas-gift-fade {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.xmas-confetti {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 100;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------
+   Giveaway-dialogen
+   --------------------------------------------------------- */
+
+.xmas-dialog__band {
+  position: relative;
+  padding: 2rem 1.5rem 1.5rem;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.18) 0 2px, transparent 3px),
+    radial-gradient(circle at 80% 35%, rgba(255, 255, 255, 0.15) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 60% 75%, rgba(255, 255, 255, 0.12) 0 2px, transparent 3px),
+    radial-gradient(circle at 30% 85%, rgba(255, 255, 255, 0.12) 0 1.5px, transparent 2.5px),
+    linear-gradient(160deg, #e3283a 0%, #b3121f 55%, #7d0c16 100%);
+  background-size: 90px 90px, 70px 70px, 110px 110px, 80px 80px, 100% 100%;
+}
+
+/* Guldband som går ner över kortet, som på ett paket */
+.xmas-dialog__band::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 6px;
+  background: linear-gradient(90deg, #c58f17, #f2c75c, #c58f17);
+  z-index: 1;
+}
+
+/* Stäng-krysset syns mot det röda bandet */
+.xmas-dialog > button:last-child {
+  z-index: 2;
+  color: #fff;
+  background: transparent;
+  opacity: 0.85;
+}

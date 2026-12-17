@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import "./christmas.css";
+import {
+  Confetti,
+  FallingGift,
+  GiveawayDialog,
+  useGiftDrops,
+} from "./GiftDrop";
 
 /* =========================================================
    JULTEMA
@@ -239,8 +245,29 @@ function Baubles() {
    --------------------------------------------------------- */
 
 function SantaSleigh() {
+  const santaRef = useRef<HTMLDivElement>(null);
+  const { gift, clearGift } = useGiftDrops(santaRef);
+  const [confetti, setConfetti] = useState<{ x: number; y: number } | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+
   return (
-    <div className="xmas-santa" aria-hidden="true">
+    <>
+    {gift && (
+      <FallingGift
+        key={gift.id}
+        gift={gift}
+        onFound={(x, y) => {
+          clearGift();
+          setConfetti({ x, y });
+          window.setTimeout(() => setDialogOpen(true), 700);
+        }}
+      />
+    )}
+    {confetti && (
+      <Confetti x={confetti.x} y={confetti.y} onDone={() => setConfetti(null)} />
+    )}
+    <GiveawayDialog open={dialogOpen} onOpenChange={setDialogOpen} />
+    <div ref={santaRef} className="xmas-santa" aria-hidden="true">
       <div className="xmas-santa__bob">
         <svg width="240" height="100" viewBox="0 0 240 100">
           {/* Tömmar */}
@@ -331,6 +358,7 @@ function SantaSleigh() {
         </svg>
       </div>
     </div>
+    </>
   );
 }
 
