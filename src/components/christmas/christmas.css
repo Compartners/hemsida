@@ -1,0 +1,143 @@
+/* =========================================================
+   JULTEMA – aktiveras via klassen .christmas på <html>
+   (sätts av ChristmasDecor under 1 dec – 6 jan)
+   ========================================================= */
+
+/* ---------- Fallande snö ---------- */
+
+.xmas-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+
+/* ---------- Snö på knapparna ----------
+   Träffar länkar och knappar som har både bakgrund och padding,
+   dvs. "riktiga" knappar – inte vanliga textlänkar.
+   Lägg data-no-snow på ett element för att slippa snötäcket. */
+
+.christmas
+  :is(a, button)[class*="bg-"][class*="px-"]:not([class*="bg-transparent"]):not(
+    [data-no-snow]
+  ):not([class*="absolute"]):not([class*="fixed"]):not([class*="sticky"]) {
+  position: relative;
+}
+
+.christmas
+  :is(a, button)[class*="bg-"][class*="px-"]:not([class*="bg-transparent"]):not(
+    [data-no-snow]
+  )::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 7px;
+  right: 7px;
+  height: 18px;
+  z-index: 1;
+  pointer-events: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 26' preserveAspectRatio='none'><path fill='white' d='M1 15 Q0 7 8 6 Q13 1 22 4 Q30 0 40 3 Q50 0 60 3 Q70 0 79 4 Q88 1 92 6 Q100 7 99 15 Q97 18 94 16 Q92 24 87 17 Q83 19 79 16 Q74 22 70 16 Q64 19 59 16 Q55 25 50 17 Q45 19 41 16 Q36 21 32 16 Q27 19 23 16 Q19 24 15 17 Q10 19 7 16 Q4 19 1 15 Z'/></svg>")
+    center / 100% 100% no-repeat;
+  filter: drop-shadow(0 1px 1.5px rgba(40, 70, 110, 0.35));
+}
+
+/* ---------- Julkulor ---------- */
+
+.xmas-baubles {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  z-index: 40;
+  pointer-events: none;
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .xmas-baubles {
+    display: block;
+  }
+}
+
+.xmas-bauble {
+  position: absolute;
+  top: 0;
+  transform-origin: top center;
+  animation: xmas-swing 4s ease-in-out infinite;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
+}
+
+/* Kulorna på vänster sida krockar med hero-texten på mindre skärmar */
+.xmas-bauble--left {
+  display: none;
+}
+
+@media (min-width: 1440px) {
+  .xmas-bauble--left {
+    display: block;
+  }
+}
+
+@keyframes xmas-swing {
+  0%,
+  100% {
+    transform: rotate(3deg);
+  }
+  50% {
+    transform: rotate(-3deg);
+  }
+}
+
+/* ---------- Tomten ---------- */
+
+.xmas-santa {
+  position: fixed;
+  top: 14vh;
+  left: 0;
+  z-index: 55;
+  pointer-events: none;
+  transform: translateX(-280px);
+  animation: xmas-fly 45s linear 5s infinite;
+}
+
+.xmas-santa__bob {
+  animation: xmas-bob 1.6s ease-in-out infinite;
+}
+
+@keyframes xmas-fly {
+  0% {
+    transform: translateX(-280px) translateY(40px) rotate(-4deg);
+  }
+  30% {
+    transform: translateX(calc(100vw + 40px)) translateY(-30px) rotate(-4deg);
+  }
+  100% {
+    transform: translateX(calc(100vw + 40px)) translateY(-30px) rotate(-4deg);
+  }
+}
+
+@keyframes xmas-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .xmas-santa svg {
+    width: 160px;
+    height: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bauble,
+  .xmas-santa,
+  .xmas-santa__bob {
+    animation: none;
+  }
+}

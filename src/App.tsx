@@ -33,6 +33,7 @@ import NotFound from "./pages/NotFound";
 import JobbaHosOss from "./pages/JobbHosOss";
 import ReleaseGate  from "./pages/ReleaseGate";
 import CookieConsent from "./components/CookieConsent";
+import ChristmasDecor from "./components/christmas/ChristmasDecor";
 
 /* Global */
 
@@ -144,6 +145,7 @@ const App = () => {
           <ScrollManager />
           <SessionExpiryListener />
             <CookieConsent />
+          <ChristmasDecor />
           <Routes>
             {/* Main site */}
             <Route
