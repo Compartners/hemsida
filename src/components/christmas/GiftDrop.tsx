@@ -26,7 +26,7 @@ const GIFT_LIFETIME_MS = 18_000;
 const SANTA_CROSSING_MS = 13_500; // 30 % av xmas-fly (45 s)
 
 // Vinnaren kontaktas 22 december kl. 12.00 – då stänger tävlingen
-const GIVEAWAY_ENDS = new Date("2026-12-22T12:00:00+01:00").getTime();
+const GIVEAWAY_ENDS = new Date("2026-12-22T09:24:00+01:00").getTime();
 
 type Gift = { id: number; x: number; y: number; fall: number };
 
