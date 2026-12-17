@@ -315,8 +315,8 @@ export function GiveawayDialog({
             </DialogTitle>
             <DialogDescription className="text-sm leading-relaxed text-white/70">
               {entered
-                ? "Vi ringer vinnaren den 22 december kl. 12.00. God jul!"
-                : "Var med i utlottningen av ett par AirPods. Vi kontaktar vinnaren den 22 december kl. 12.00."}
+                ? "Vi ringer vinnaren den 22 december kl. 09:24. God jul!"
+                : "Var med i utlottningen av ett par AirPods. Vi kontaktar vinnaren den 22 december kl. 09:24."}
             </DialogDescription>
           </DialogHeader>
         </div>
