@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 
 import airpods from "@/assets/airpods.jpg";
+import AnimatedLogo from "@/components/AnimatedLogo";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -24,6 +25,9 @@ import { Label } from "@/components/ui/label";
 const GIFT_LIFETIME_MS = 18_000;
 const SANTA_CROSSING_MS = 13_500; // 30 % av xmas-fly (45 s)
 
+// Vinnaren kontaktas 22 december kl. 12.00 – då stänger tävlingen
+const GIVEAWAY_ENDS = new Date("2026-12-22T12:00:00+01:00").getTime();
+
 type Gift = { id: number; x: number; y: number; fall: number };
 
 /* ---------------------------------------------------------
@@ -41,6 +45,7 @@ export function useGiftDrops(santaRef: RefObject<HTMLDivElement>) {
 
     const scheduleDrop = (e: AnimationEvent) => {
       if (e.animationName !== "xmas-fly") return;
+      if (Date.now() >= GIVEAWAY_ENDS) return;
 
       // Släpp någonstans mellan 15 % och 75 % av färden över skärmen
       const delay = SANTA_CROSSING_MS * (0.15 + Math.random() * 0.6);
@@ -116,7 +121,7 @@ export function FallingGift({
    Konfetti (canvas, ingen extern dependency)
    --------------------------------------------------------- */
 
-const CONFETTI_COLORS = ["#d61f2f", "#1d8a4b", "#e0a92a", "#ffffff", "#5fd88f", "#ff6b74"];
+const CONFETTI_COLORS = ["#0b72fe", "#12b4f0", "#2ccec2", "#ffffff", "#171c25", "#e3e9ef"];
 
 export function Confetti({ x, y, onDone }: { x: number; y: number; onDone: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -294,59 +299,64 @@ export function GiveawayDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="xmas-dialog gap-0 overflow-hidden border-0 p-0 sm:max-w-[420px] sm:rounded-2xl">
-        {/* Rött band med rosett */}
-        <div className="xmas-dialog__band">
-          <DialogHeader className="space-y-1 text-center sm:text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/70">
-              {entered ? "Lycka till!" : "Grattis!"}
+      <DialogContent className="xmas-dialog gap-0 overflow-hidden border-0 bg-[#F4F7FA] p-0 shadow-2xl sm:max-w-[420px] sm:rounded-2xl">
+        {/* Mörkt band med logotyp */}
+        <div className="xmas-dialog__band px-6 pb-6 pt-6">
+          <AnimatedLogo variant="light" className="h-auto w-[140px]" />
+
+          <DialogHeader className="mt-6 space-y-2 text-left sm:text-left">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#2CCEC2]">
+              {entered ? "Anmälan mottagen" : "Julens giveaway"}
             </p>
-            <DialogTitle className="text-2xl font-bold leading-tight text-white">
+            <DialogTitle className="text-[1.6rem] font-semibold leading-tight tracking-tight text-white">
               {entered
-                ? `Du är med${firstName ? `, ${firstName}` : ""}! 🎄`
-                : "Du hittade tomtens paket!"}
+                ? `Du är med${firstName ? `, ${firstName}` : ""}.`
+                : "Du hittade tomtens paket."}
             </DialogTitle>
-            <DialogDescription className="text-sm text-white/80">
+            <DialogDescription className="text-sm leading-relaxed text-white/70">
               {entered
-                ? "Vi drar vinnaren efter jul och ringer den som vinner."
-                : "Och i paketet ligger chansen att vinna…"}
+                ? "Vi ringer vinnaren den 22 december kl. 12.00. God jul!"
+                : "Var med i utlottningen av ett par AirPods. Vi kontaktar vinnaren den 22 december kl. 12.00."}
             </DialogDescription>
           </DialogHeader>
         </div>
 
-        {/* Priset */}
-        <div className="relative bg-white px-6 pt-5">
-          <img
-            src={airpods}
-            alt="AirPods med laddningsetui"
-            className="mx-auto h-44 w-auto object-contain"
-            draggable={false}
-          />
-          <p className="mt-1 text-center text-lg font-semibold text-neutral-900">
-            AirPods
-          </p>
-        </div>
+        <div className="space-y-5 p-6">
+          {/* Priset */}
+          <div className="flex items-center gap-4 rounded-xl border border-[#E3E9EF] bg-white p-3">
+            <img
+              src={airpods}
+              alt="AirPods med laddningsetui"
+              className="h-20 w-24 shrink-0 object-contain"
+              draggable={false}
+            />
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wider text-[#667181]">
+                Priset
+              </p>
+              <p className="text-lg font-semibold text-[#171C25]">AirPods</p>
+            </div>
+          </div>
 
-        <div className="bg-white px-6 pb-6 pt-4">
           {entered ? (
-            <div className="space-y-4 text-center">
-              <p className="text-sm text-neutral-600">
+            <div className="space-y-4">
+              <p className="text-sm text-[#667181]">
                 {status === "already"
                   ? "Du har redan anmält dig – en anmälan per person räcker."
-                  : "Din anmälan är skickad. Håll tummarna!"}
+                  : "Tack för din anmälan. Håll tummarna!"}
               </p>
               <Button
                 type="button"
                 onClick={() => onOpenChange(false)}
-                className="h-11 w-full rounded-full bg-neutral-900 text-white hover:bg-neutral-800"
+                className="h-11 w-full rounded-full bg-[#171C25] text-white hover:bg-[#2D3444]"
               >
                 Stäng
               </Button>
             </div>
           ) : (
-            <form onSubmit={submit} noValidate className="space-y-3">
+            <form onSubmit={submit} noValidate className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="gift-name" className="text-neutral-700">
+                <Label htmlFor="gift-name" className="text-[#171C25]">
                   Namn
                 </Label>
                 <Input
@@ -356,11 +366,11 @@ export function GiveawayDialog({
                   placeholder="Förnamn Efternamn"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="h-11 rounded-xl border-neutral-200 bg-neutral-50 text-neutral-900 focus-visible:ring-[#d61f2f]"
+                  className="h-11 rounded-xl border-[#E3E9EF] bg-white text-[#171C25] placeholder:text-[#8A94A3] focus-visible:ring-[#0B72FE]"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="gift-phone" className="text-neutral-700">
+                <Label htmlFor="gift-phone" className="text-[#171C25]">
                   Mobilnummer
                 </Label>
                 <Input
@@ -372,7 +382,7 @@ export function GiveawayDialog({
                   placeholder="070-123 45 67"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="h-11 rounded-xl border-neutral-200 bg-neutral-50 text-neutral-900 focus-visible:ring-[#d61f2f]"
+                  className="h-11 rounded-xl border-[#E3E9EF] bg-white text-[#171C25] placeholder:text-[#8A94A3] focus-visible:ring-[#0B72FE]"
                 />
               </div>
 
@@ -389,7 +399,7 @@ export function GiveawayDialog({
               />
 
               {error && (
-                <p role="alert" className="text-sm text-[#d61f2f]">
+                <p role="alert" className="text-sm text-[#D61F2F]">
                   {error}
                 </p>
               )}
@@ -397,12 +407,12 @@ export function GiveawayDialog({
               <Button
                 type="submit"
                 disabled={status === "sending"}
-                className="h-12 w-full rounded-full bg-[#d61f2f] text-base font-semibold text-white shadow-lg shadow-red-900/20 hover:bg-[#b8172a]"
+                className="h-12 w-full rounded-full bg-[#0B72FE] text-base font-semibold text-white hover:bg-[#0a63dc]"
               >
-                {status === "sending" ? "Skickar…" : "Var med och tävla 🎁"}
+                {status === "sending" ? "Skickar…" : "Delta i utlottningen"}
               </Button>
 
-              <p className="pt-1 text-center text-xs leading-relaxed text-neutral-500">
+              <p className="text-xs leading-relaxed text-[#667181]">
                 En anmälan per person. Vi använder bara dina uppgifter för att
                 kontakta vinnaren och raderar dem efter utlottningen.
               </p>

@@ -209,37 +209,32 @@
 }
 
 /* ---------------------------------------------------------
-   Giveaway-dialogen
+   Giveaway-dialogen (Compartners färger)
    --------------------------------------------------------- */
 
 .xmas-dialog__band {
   position: relative;
-  padding: 2rem 1.5rem 1.5rem;
   background:
-    radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.18) 0 2px, transparent 3px),
-    radial-gradient(circle at 80% 35%, rgba(255, 255, 255, 0.15) 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 60% 75%, rgba(255, 255, 255, 0.12) 0 2px, transparent 3px),
-    radial-gradient(circle at 30% 85%, rgba(255, 255, 255, 0.12) 0 1.5px, transparent 2.5px),
-    linear-gradient(160deg, #e3283a 0%, #b3121f 55%, #7d0c16 100%);
-  background-size: 90px 90px, 70px 70px, 110px 110px, 80px 80px, 100% 100%;
+    radial-gradient(120% 90% at 100% 0%, rgba(11, 114, 254, 0.35) 0%, transparent 55%),
+    radial-gradient(90% 80% at 0% 100%, rgba(44, 206, 194, 0.18) 0%, transparent 60%),
+    #171c25;
 }
 
-/* Guldband som går ner över kortet, som på ett paket */
+/* Tunn signallinje i varumärkets gradient */
 .xmas-dialog__band::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -3px;
-  height: 6px;
-  background: linear-gradient(90deg, #c58f17, #f2c75c, #c58f17);
-  z-index: 1;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #0b72fe, #12b4f0, #2ccec2);
 }
 
-/* Stäng-krysset syns mot det röda bandet */
+/* Stäng-krysset syns mot det mörka bandet */
 .xmas-dialog > button:last-child {
   z-index: 2;
   color: #fff;
   background: transparent;
-  opacity: 0.85;
+  opacity: 0.7;
 }

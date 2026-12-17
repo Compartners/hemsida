@@ -8,6 +8,9 @@ import { z } from "zod";
  * (RESEND_API_KEY, CONTACT_FROM, CONTACT_TO).
  */
 
+// Vinnaren kontaktas 22 december kl. 12.00 – då stänger tävlingen
+const GIVEAWAY_ENDS = new Date("2026-12-22T12:00:00+01:00").getTime();
+
 function normalizePhone(raw: string) {
   let digits = raw.replace(/[^\d+]/g, "");
   if (digits.startsWith("+46")) digits = "0" + digits.slice(3);
@@ -28,6 +31,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Metoden stöds inte." });
+  }
+
+  if (Date.now() >= GIVEAWAY_ENDS) {
+    return res.status(410).json({ error: "Tävlingen är avslutad. God jul!" });
   }
 
   const result = schema.safeParse(req.body);
